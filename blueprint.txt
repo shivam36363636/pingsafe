@@ -1,0 +1,670 @@
+# PingSafe — Product Blueprint & V1 Execution Plan
+
+## Master Vision
+
+PingSafe is a privacy-first real-world communication layer powered by QR identities.
+
+Core philosophy:
+People often face urgent, stressful, or inconvenient real-world situations where they need to contact someone—but without invading privacy.
+
+PingSafe solves this by enabling safe, context-based communication through QR codes.
+
+Core Principle:
+**QR identifies the situation, not the person.**
+
+No direct exposure.
+No public phone numbers.
+No public personal information.
+Controlled communication only.
+
+---
+
+# PART 1 — FULL PRODUCT DOCUMENT (LONG-TERM PRODUCT)
+
+# Product Category
+
+Utility Infrastructure Layer
+
+Not:
+
+* Sticker business
+* Vehicle app
+* Emergency app
+
+But:
+A utility ecosystem.
+
+Like:
+One account.
+Multiple QR identities.
+Multiple use cases.
+
+---
+
+# Product Ecosystem
+
+## Module 1 — Vehicle QR (Primary Entry Point)
+
+Purpose:
+Enable secure vehicle-owner communication.
+
+Use cases:
+
+* Vehicle blocking another vehicle
+* Accident
+* Lights on
+* Window open
+* Flat tyre
+* Towing risk
+* Suspicious activity
+* Vehicle unlocked
+* Emergency
+
+Scanner Flow:
+Scan QR → Open PingSafe page → Choose reason → Alert owner
+
+Owner Flow:
+Receive alert → View issue → Respond
+
+Features:
+
+### 1. Reason-first communication
+
+Predefined issue categories.
+
+### 2. Emergency quick action
+
+Immediate emergency option.
+
+### 3. Smart escalation
+
+Owner → Secondary contact → Emergency contact.
+
+### 4. Incident evidence upload
+
+Photo
+Video (future)
+Location
+Message
+
+### 5. Parking timer
+
+Back in 10 min
+Back in 30 min
+Back in 1 hour
+
+### 6. Silent mode
+
+Disable alerts temporarily.
+
+### 7. Temporary activation mode
+
+Active only for selected hours.
+
+### 8. Multi-owner mode
+
+Family vehicle support.
+
+### 9. Vehicle health emergency card
+
+Blood group
+Emergency contacts
+Insurance
+Hospital preference
+
+### 10. Scan history dashboard
+
+Date
+Time
+Reason
+Status
+Location
+
+### 11. Abuse shield
+
+Rate limiting
+Block scanner
+Report misuse
+Spam detection
+
+### 12. Privacy controls
+
+Hide name
+Hide vehicle model
+Emergency-only mode
+Custom visibility
+
+---
+
+## Module 2 — Home QR
+
+Purpose:
+Safe visitor communication.
+
+Use cases:
+
+* Delivery
+* Guest
+* Maintenance
+* Emergency
+* Neighbor assistance
+
+Features:
+
+* Intent-based visitor flow
+* Notify owner instantly
+* Allow/deny visitor
+* Temporary visitor access
+* Security integration (future)
+
+---
+
+## Module 3 — Family Emergency Vault
+
+Purpose:
+Emergency access to important family information.
+
+Store:
+
+* ID proofs
+* Insurance papers
+* Medical history
+* Blood group
+* Emergency contacts
+* Medication info
+* Allergies
+
+Emergency Mode:
+Limited access only.
+
+Features:
+
+* Emergency unlock permissions
+* Family shared vault
+* Secure encrypted storage
+
+---
+
+## Module 4 — Elderly QR
+
+Purpose:
+Help elderly during emergencies.
+
+Use cases:
+
+* Lost
+* Medical emergency
+* Fall
+* Need family contact
+
+Features:
+
+* Emergency contacts
+* Medical conditions
+* Medicine details
+* Live location relay
+
+---
+
+## Module 5 — Child Safety QR
+
+Purpose:
+Quick parent connection.
+
+Use cases:
+
+* Lost child
+* Emergency
+
+Features:
+
+* Parent relay
+* Child-safe identity layer
+* Guardian network
+
+---
+
+## Module 6 — Pet QR
+
+Purpose:
+Lost pet recovery.
+
+Features:
+
+* Owner relay
+* Pet medical info
+* Reward notes
+
+---
+
+## Module 7 — Bag / Luggage QR
+
+Purpose:
+Lost item recovery.
+
+Features:
+
+* Anonymous owner contact
+* Return coordination
+
+---
+
+# Universal System Features
+
+## QR Engine
+
+Every QR gets:
+
+* Unique encrypted token
+* Category tag
+* Owner-linked identity
+
+QR format:
+PingSafe.com/x/token
+
+No public discoverability.
+
+---
+
+## Relay System
+
+Purpose:
+Protect numbers.
+
+Modes:
+
+1. Relay message
+2. Relay call
+3. Callback request
+
+---
+
+## Notification Engine
+
+Channels:
+
+* Push notifications
+* SMS fallback
+* Email fallback (future)
+
+Priority levels:
+Normal
+Urgent
+Emergency
+
+---
+
+## Escalation Engine
+
+Rules:
+Owner unavailable → Secondary → Emergency
+
+Time-based triggers.
+
+---
+
+## Scan Intelligence
+
+Track:
+
+* Time
+* Frequency
+* Location (optional)
+* Reason
+* Status
+
+Analytics for users.
+
+---
+
+## Trust & Abuse Protection
+
+Protection layers:
+
+* Rate limiting
+* Spam blocking
+* Device fingerprinting
+* Scanner reputation score
+* User reporting
+
+---
+
+# Monetization (Future)
+
+## Free Plan
+
+* 1 QR
+* Basic alerts
+
+## Premium Plan
+
+* Multiple QRs
+* Family vault
+* Smart escalation
+* Emergency mode
+* Scan analytics
+* Parking timer
+
+## Enterprise
+
+* Societies
+* Residential communities
+* Parking systems
+
+---
+
+# Growth Strategy
+
+Phase 1:
+Vehicle users
+
+Phase 2:
+Family safety users
+
+Phase 3:
+Home QR users
+
+Phase 4:
+Society partnerships
+
+Phase 5:
+Emergency ecosystem
+
+---
+
+# Long-Term Moat
+
+Moat layers:
+
+1. Trust
+2. Network utility
+3. Real-world dependency
+4. Family retention
+5. QR ecosystem lock-in
+
+====================================================
+PART 2 — V1 DOCUMENT (BUILD NOW)
+================================
+
+# V1 Goal
+
+Launch Vehicle QR only.
+
+Scope:
+Cars + Bikes
+
+Focus:
+Parking + emergencies
+
+---
+
+# V1 Core Features
+
+## 1. User Registration
+
+Fields:
+
+* Name
+* Phone
+* OTP verification
+
+Optional:
+
+* Email
+
+---
+
+## 2. Vehicle Registration
+
+Fields:
+
+* Vehicle type
+* Vehicle number
+* Brand
+* Model
+
+Optional:
+Nickname
+
+---
+
+## 3. QR Generation
+
+One QR per vehicle.
+
+Unique token-based.
+
+Actions:
+Download
+Print
+Share
+
+---
+
+## 4. Scan Flow
+
+Scanner scans.
+
+Landing page:
+Choose reason.
+
+Options:
+
+* Blocking vehicle
+* Accident
+* Lights on
+* Window open
+* Flat tyre
+* Towing risk
+* Suspicious activity
+* Emergency
+
+Optional note.
+
+---
+
+## 5. Alert Delivery
+
+Push notification.
+
+SMS fallback.
+
+Message example:
+Your vehicle was reported for blocking another vehicle.
+
+---
+
+## 6. Parking Timer
+
+Owner sets:
+
+* 10 min
+* 30 min
+* 1 hour
+
+Visible to scanner.
+
+---
+
+## 7. Secondary Contact
+
+Owner adds backup contact.
+
+Escalation if no response.
+
+---
+
+## 8. Incident Evidence Upload
+
+Scanner uploads:
+
+* Image
+* Note
+* Location
+
+Owner receives.
+
+---
+
+## 9. Scan History
+
+Owner dashboard.
+
+Shows:
+
+* Reason
+* Time
+* Status
+
+---
+
+## 10. Privacy Controls
+
+Settings:
+
+* Hide name
+* Emergency-only contact
+* Silent mode
+
+---
+
+# V1 User Flow
+
+Owner:
+Signup → Add vehicle → Generate QR → Print QR → Attach QR
+
+Scanner:
+Scan → Choose reason → Submit → Owner notified
+
+Owner:
+Open alert → View issue → Take action
+
+---
+
+# V1 Tech Stack
+
+Frontend:
+Next.js
+
+Backend:
+Node.js
+
+Database:
+PostgreSQL
+
+Auth:
+Firebase Auth / OTP
+
+Push Notifications:
+Firebase
+
+SMS:
+MSG91 / Twilio
+
+Storage:
+Cloudinary
+
+Hosting:
+Vercel
+
+---
+
+# V1 Database Tables
+
+Users
+Vehicles
+QRCodes
+ScanEvents
+IncidentReports
+Contacts
+Notifications
+EscalationRules
+
+---
+
+# V1 30-Day Build Plan
+
+Week 1:
+
+* Auth
+* Vehicle creation
+* QR generation
+
+Week 2:
+
+* Scan page
+* Reason flow
+* Notifications
+
+Week 3:
+
+* Parking timer
+* Evidence upload
+* Secondary contact
+
+Week 4:
+
+* Dashboard
+* History
+* Privacy settings
+* Testing
+
+---
+
+# V1 Launch Strategy
+
+Target:
+Gurgaon apartments
+Office parking
+Bike communities
+Car communities
+
+Pilot users:
+50–100
+
+Goal:
+Validate real-world usage.
+
+---
+
+# Success Metrics
+
+Track:
+
+* QR activations
+* Scan count
+* Response rate
+* Resolution rate
+* Abuse reports
+* Retention
+
+---
+
+# What NOT to Build in V1
+
+Do not build:
+
+* Home QR
+* Family vault
+* Elderly QR
+* Pet QR
+* Payments
+* Society integration
+* Video upload
+* AI features
+
+Stay focused.
+
+---
+
+# Immediate Next Step
+
+Finalize:
+
+1. Name
+2. Logo direction
+3. UI wireframes
+4. DB schema
+5. QR sticker design
+6. Landing page
+7. Build sprint

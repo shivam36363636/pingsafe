@@ -1,0 +1,267 @@
+You are building PingSafe — a privacy-first real-world communication layer powered by QR identities.
+
+The project root already has two folders: `frontend/` and `backend/`. All frontend work goes inside `frontend/`, all backend work goes inside `backend/`. Do not create any files outside these two folders.
+
+---
+
+## TECH STACK
+
+**Frontend:** Next.js 14 (App Router), TypeScript, Tailwind CSS, shadcn/ui, React Query (TanStack Query), Zustand, React Hook Form + Zod, next-pwa (for mobile-feel)
+
+**Backend:** Node.js, Express, TypeScript, Supabase (Postgres + Auth + Storage + Realtime), Zod (validation), Firebase Admin SDK (push notifications), MSG91 (SMS OTP + alerts), Cloudinary (image uploads), Jose (JWT), winston (logging)
+
+**Shared:** Supabase client types auto-generated, shared Zod schemas in `backend/src/schemas/`
+
+---
+
+## PROJECT STRUCTURE TO CREATE
+
+### Backend (`backend/`)
+
+backend/
+├── src/
+│   ├── config/         # supabase, firebase, cloudinary, msg91 config
+│   ├── schemas/        # shared zod schemas (user, vehicle, scan, etc.)
+│   ├── routes/
+│   │   ├── auth.ts         # OTP send/verify, register
+│   │   ├── vehicles.ts     # CRUD vehicles
+│   │   ├── qr.ts           # generate QR token, get QR data
+│   │   ├── scan.ts         # public scan endpoint (no auth), submit reason
+│   │   ├── incidents.ts    # upload evidence, get incident details
+│   │   ├── notifications.ts
+│   │   ├── contacts.ts     # secondary/emergency contacts
+│   │   └── dashboard.ts    # scan history, analytics
+│   ├── middleware/
+│   │   ├── auth.ts         # JWT verify middleware
+│   │   ├── rateLimit.ts    # abuse shield
+│   │   └── validate.ts     # zod request validation
+│   ├── services/
+│   │   ├── notificationService.ts   # push + SMS routing
+│   │   ├── escalationService.ts     # escalation engine
+│   │   ├── qrService.ts             # token generation + encryption
+│   │   └── uploadService.ts         # cloudinary integration
+│   └── index.ts
+├── .env.example
+└── package.json
+
+### Frontend (`frontend/`)
+frontend/
+├── app/
+│   ├── (auth)/
+│   │   ├── login/page.tsx       # phone + OTP login
+│   │   └── register/page.tsx    # name + phone + OTP
+│   ├── (dashboard)/
+│   │   ├── layout.tsx           # protected layout with sidebar/nav
+│   │   ├── dashboard/page.tsx   # overview: vehicles, recent scans
+│   │   ├── vehicles/
+│   │   │   ├── page.tsx         # list all vehicles
+│   │   │   ├── add/page.tsx     # add vehicle form
+│   │   │   └── [id]/
+│   │   │       ├── page.tsx     # vehicle detail + QR
+│   │   │       └── settings/page.tsx  # privacy, parking timer, contacts
+│   │   ├── history/page.tsx     # full scan history
+│   │   └── settings/page.tsx    # account settings
+│   ├── s/
+│   │   └── [token]/page.tsx     # PUBLIC scan landing page (no auth needed)
+│   ├── layout.tsx
+│   └── page.tsx                 # marketing landing page
+├── components/
+│   ├── ui/                      # shadcn components
+│   ├── auth/                    # OTP input, phone field
+│   ├── vehicle/                 # vehicle card, QR display, add form
+│   ├── scan/                    # reason selector, evidence upload, timer display
+│   ├── dashboard/               # scan history table, stats cards
+│   └── shared/                  # navbar, sidebar, loading states
+├── lib/
+│   ├── api.ts                   # axios instance with auth headers
+│   ├── supabase.ts              # supabase client
+│   └── utils.ts
+├── hooks/                       # custom React hooks
+├── store/                       # zustand stores
+└── types/                       # shared TypeScript types
+
+
+
+---
+
+## DATABASE SCHEMA (Supabase / PostgreSQL)
+
+Create a migration file at `backend/src/db/migrations/001_initial.sql` with these tables:
+
+```sql
+-- Users
+create table users (
+  id uuid primary key default gen_random_uuid(),
+  phone text unique not null,
+  name text,
+  email text,
+  created_at timestamptz default now()
+);
+
+-- Vehicles
+create table vehicles (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references users(id) on delete cascade,
+  type text not null,           -- 'car' | 'bike'
+  number text not null,
+  brand text,
+  model text,
+  nickname text,
+  is_active boolean default true,
+  created_at timestamptz default now()
+);
+
+-- QR Codes
+create table qr_codes (
+  id uuid primary key default gen_random_uuid(),
+  vehicle_id uuid references vehicles(id) on delete cascade,
+  token text unique not null,
+  is_active boolean default true,
+  created_at timestamptz default now()
+);
+
+-- Scan Events
+create table scan_events (
+  id uuid primary key default gen_random_uuid(),
+  qr_token text not null,
+  vehicle_id uuid references vehicles(id),
+  reason text not null,
+  note text,
+  scanner_ip text,
+  location_lat float,
+  location_lng float,
+  evidence_url text,
+  status text default 'pending',   -- 'pending' | 'acknowledged' | 'resolved'
+  created_at timestamptz default now()
+);
+
+-- Contacts
+create table contacts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references users(id) on delete cascade,
+  vehicle_id uuid references vehicles(id) on delete cascade,
+  name text not null,
+  phone text not null,
+  type text not null,   -- 'secondary' | 'emergency'
+  created_at timestamptz default now()
+);
+
+-- Notifications
+create table notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references users(id),
+  scan_event_id uuid references scan_events(id),
+  channel text,     -- 'push' | 'sms'
+  status text,      -- 'sent' | 'failed'
+  created_at timestamptz default now()
+);
+
+-- Privacy Settings
+create table vehicle_settings (
+  id uuid primary key default gen_random_uuid(),
+  vehicle_id uuid unique references vehicles(id) on delete cascade,
+  hide_name boolean default false,
+  hide_model boolean default false,
+  emergency_only boolean default false,
+  silent_mode boolean default false,
+  parking_timer_until timestamptz,
+  created_at timestamptz default now()
+);
+```
+
+---
+
+## V1 FEATURES TO BUILD (in priority order)
+
+### 1. Auth System
+- Phone number input → OTP via MSG91 → JWT issued by backend
+- Supabase used for DB only (not Supabase Auth — use custom JWT)
+- Middleware to protect all dashboard routes
+
+### 2. Vehicle Management
+- Add vehicle (type, number, brand, model, optional nickname)
+- List vehicles on dashboard
+- Delete vehicle
+
+### 3. QR Generation
+- On vehicle creation, auto-generate a unique encrypted token
+- Store in `qr_codes` table
+- Frontend: render QR code using `qrcode.react`
+- Options: Download PNG, Print view
+- QR URL format: `https://pingsafe.app/s/[token]`
+
+### 4. Public Scan Page (`/s/[token]`)
+- No login required
+- Fetch vehicle info (only non-private fields based on settings)
+- Show reason selector:
+  - 🚗 Blocking my vehicle
+  - 💥 Accident
+  - 💡 Lights left on
+  - 🪟 Window open
+  - 🔧 Flat tyre
+  - 🚨 Towing risk
+  - 👁 Suspicious activity
+  - 🆘 Emergency
+- Optional note field
+- Optional photo upload (Cloudinary)
+- Optional location capture (browser geolocation)
+- Submit → triggers notification to owner
+- Show parking timer if active ("Owner will be back in X min")
+
+### 5. Notification Engine
+- Push notification via Firebase FCM
+- SMS fallback via MSG91 if push not delivered in 60s
+- Escalation: if owner doesn't acknowledge in 5 min → notify secondary contact
+
+### 6. Scan History Dashboard
+- Table showing all scans for owner's vehicles
+- Columns: Vehicle, Reason, Time, Status, Evidence
+- Filter by vehicle, date range
+- Mark as resolved
+
+### 7. Parking Timer
+- Owner can set timer from vehicle settings: 10 / 30 / 60 min
+- Timer visible on scan page to scanner
+- Auto-expires
+
+### 8. Privacy Settings (per vehicle)
+- Hide owner name from scan page
+- Emergency-only mode (only Emergency reason visible to scanner)
+- Silent mode (no alerts sent)
+
+### 9. Secondary Contact
+- Owner adds secondary contact (name + phone)
+- Used in escalation flow
+
+### 10. Abuse Shield
+- Rate limit: max 5 scans per token per hour per IP
+- Block scanner (owner can block a device fingerprint)
+- Basic spam detection
+
+---
+
+## KEY IMPLEMENTATION NOTES
+
+1. **Scan page must work without login** — it's scanned by strangers. Never require auth on `/s/[token]`.
+
+2. **QR token must be opaque** — use `nanoid(16)` or `crypto.randomUUID()` hashed. Never expose vehicle ID or user ID in QR URL.
+
+3. **Privacy by default** — scan page should only show what's needed: vehicle type, parking timer, reason options. No personal data unless owner explicitly enables it.
+
+4. **Mobile-first UI** — the scan page is always opened on a phone. Use large tap targets, minimal friction, single-scroll flow.
+
+5. **Escalation is async** — use a background job (setInterval or Supabase Edge Function) to check unacknowledged scans and escalate.
+
+6. **Environment variables** — create `.env.example` for both frontend and backend with all required keys listed (no real values).
+
+---
+
+## STARTING POINT
+
+Begin with:
+1. `backend/` — initialize Express + TypeScript, connect Supabase, set up auth routes (OTP send + verify + JWT)
+2. `frontend/` — initialize Next.js 14, set up Tailwind + shadcn, create login page with OTP flow
+3. Create the DB migration SQL file
+4. Wire up the `/s/[token]` scan page end-to-end as the first complete user flow
+
+Build incrementally. After each module, confirm it works before moving to the next.
